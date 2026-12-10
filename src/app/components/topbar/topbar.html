@@ -1,0 +1,7 @@
+<header class="topbar">
+  <h1 class="page-title">{{ titulo }}</h1>
+  <div class="user-actions">
+    <span class="nav-user">Usuario: {{ auth.nombreUsuario }}</span>
+    <button class="btn-logout" (click)="cerrarSesion()">Cerrar Sesión</button>
+  </div>
+</header>

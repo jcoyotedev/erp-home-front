@@ -1,0 +1,84 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-topbar titulo="Gestión de Clientes"></app-topbar>
+
+    <main class="content-area">
+
+      <!-- 📝 FORMULARIO (CREAR / EDITAR PARA ADMIN Y OPERADOR; SOLO LECTURA AL VER DETALLE) -->
+      <div class="form-card" style="margin-bottom: 28px;" *ngIf="puedeGestionar || isViewMode">
+        <h3 class="section-title">
+          {{ isViewMode ? '👁️ Detalle del Cliente (Solo Lectura)' : (isEditMode ? '✏️ Editar Cliente' : '➕ Registrar Nuevo Cliente') }}
+        </h3>
+        
+        <form (ngSubmit)="guardarCliente()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>NIT: *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nit" name="nit" [readonly]="isViewMode" placeholder="Ej. 123456-7" required />
+            </div>
+            <div class="form-group">
+              <label>Razón Social (Nombre): *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nombre" name="nombre" [readonly]="isViewMode" placeholder="Ej. Corporación S.A." required />
+            </div>
+            <div class="form-group">
+              <label>Nombre Comercial: *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nombreComercial" name="nombreComercial" [readonly]="isViewMode" placeholder="Ej. Tienda Express" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="limpiarFormulario()">
+              {{ isViewMode ? 'Cerrar Vista' : 'Limpiar / Cancelar' }}
+            </button>
+            <button type="submit" class="btn-primary" *ngIf="!isViewMode">
+              {{ isEditMode ? 'Actualizar Cliente' : 'Guardar Cliente' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 📋 TABLA ESTILIZADA CON ACCIONES -->
+      <div class="form-card">
+        <h3 class="section-title">Clientes Registrados</h3>
+        
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Razón Social (Nombre)</th>
+                <th>Nombre Comercial</th>
+                <th>NIT</th>
+                <th style="text-align: center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of clientes">
+                <td>{{ c.id }}</td>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.nombreComercial || '—' }}</td>
+                <td><span class="badge-nit">{{ c.nit }}</span></td>
+                <td style="text-align: center; display: flex; justify-content: center; gap: 8px;">
+                  <!-- Ver detalle (visible para todos) -->
+                  <button type="button" class="btn-secondary" style="padding: 6px 10px;" (click)="verCliente(c)" title="Ver detalle">👁️</button>
+                  
+                  <!-- Editar (ADMINISTRADOR Y OPERADOR) -->
+                  <button *ngIf="puedeGestionar" type="button" class="btn-secondary" style="padding: 6px 10px;" (click)="editarCliente(c)" title="Editar">✏️</button>
+                  
+                  <!-- Eliminar (SOLO ADMINISTRADOR) -->
+                  <button *ngIf="isAdmin" type="button" class="btn-logout" style="padding: 6px 10px;" (click)="eliminarCliente(c.id)" title="Eliminar">🗑️</button>
+                </td>
+              </tr>
+              <tr *ngIf="clientes.length === 0">
+                <td colspan="5" class="empty-msg">No hay clientes registrados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>

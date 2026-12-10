@@ -1,0 +1,84 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-topbar titulo="Gestión de Proveedores"></app-topbar>
+
+    <main class="content-area">
+
+      <!-- 📝 FORMULARIO (CREAR / EDITAR / VER) -->
+      <div class="form-card" style="margin-bottom: 28px;">
+        <h3 class="section-title">
+          {{ isViewMode ? '👁️ Detalle del Proveedor (Solo Lectura)' : (isEditMode ? '✏️ Editar Proveedor' : '➕ Registrar Nuevo Proveedor') }}
+        </h3>
+        
+        <form (ngSubmit)="guardarProveedor()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>NIT: *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoProveedor.nit" name="nit" [readonly]="isViewMode" placeholder="Ej. 123456-7" required />
+            </div>
+            <div class="form-group">
+              <label>Razón Social (Nombre): *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoProveedor.nombre" name="nombre" [readonly]="isViewMode" placeholder="Ej. Distribuidora S.A." required />
+            </div>
+            <div class="form-group">
+              <label>Nombre Comercial: *</label>
+              <input type="text" class="form-control" [(ngModel)]="nuevoProveedor.nombreComercial" name="nombreComercial" [readonly]="isViewMode" placeholder="Ej. Comercial GT" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="limpiarFormulario()">
+              {{ isViewMode ? 'Cerrar Vista' : 'Limpiar / Cancelar' }}
+            </button>
+            <button type="submit" class="btn-primary" *ngIf="!isViewMode">
+              {{ isEditMode ? 'Actualizar Proveedor' : 'Guardar Proveedor' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 📋 TABLA ESTILIZADA CON ACCIONES -->
+      <div class="form-card">
+        <h3 class="section-title">Proveedores Registrados</h3>
+        
+        <div class="table-responsive">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Razón Social (Nombre)</th>
+                <th>Nombre Comercial</th>
+                <th>NIT</th>
+                <th style="text-align: center;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of proveedores">
+                <td>{{ p.id }}</td>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.nombreComercial || '—' }}</td>
+                <td><span class="badge-nit">{{ p.nit }}</span></td>
+                <td style="text-align: center; display: flex; justify-content: center; gap: 8px;">
+                  <!-- Ver detalle (visible para todos) -->
+                  <button type="button" class="btn-secondary" style="padding: 6px 10px;" (click)="verProveedor(p)" title="Ver detalle">👁️</button>
+                  
+                  <!-- Editar (ADMINISTRADOR Y OPERADOR) -->
+                  <button type="button" class="btn-secondary" style="padding: 6px 10px;" (click)="editarProveedor(p)" title="Editar">✏️</button>
+                  
+                  <!-- Eliminar (SOLO ADMINISTRADOR) -->
+                  <button *ngIf="isAdmin" type="button" class="btn-logout" style="padding: 6px 10px;" (click)="eliminarProveedor(p.id)" title="Eliminar">🗑️</button>
+                </td>
+              </tr>
+              <tr *ngIf="proveedores.length === 0">
+                <td colspan="5" class="empty-msg">No hay proveedores registrados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>

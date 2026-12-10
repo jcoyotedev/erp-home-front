@@ -1,0 +1,103 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-topbar titulo="Cuenta de Usuario"></app-topbar>
+
+    <main class="content-area">
+      <div class="gestion-container">
+        <div class="form-card">
+          <div class="form-header">
+            <h2>{{ tituloFormulario }}</h2>
+          </div>
+
+          <form (ngSubmit)="guardarUsuario()" class="form-body">
+            
+            <!-- Nombre Completo -->
+            <div class="input-group">
+              <label>Nombre Completo:</label>
+              <input 
+                type="text" 
+                [(ngModel)]="usuario.nombreCompleto" 
+                name="nombreCompleto" 
+                [disabled]="isViewMode"
+                placeholder="Ej. Juan Carlos Pérez" 
+              />
+            </div>
+
+            <div class="form-row">
+              <!-- Usuario -->
+              <div class="input-group">
+                <label>Usuario: *</label>
+                <input 
+                  type="text" 
+                  [(ngModel)]="usuario.username" 
+                  name="username" 
+                  [disabled]="isViewMode"
+                  autocomplete="off" required placeholder="Ej. jperez" 
+                />
+              </div>
+
+              <!-- Contraseña (se oculta en modo solo lectura) -->
+              <div class="input-group" *ngIf="!isViewMode">
+                <label>Contraseña: <span *ngIf="!isEditMode">*</span></label>
+                <input 
+                  type="password" 
+                  [(ngModel)]="usuario.password" 
+                  name="password" 
+                  minlength="8"
+                  autocomplete="new-password"
+                  [required]="!isEditMode"
+                  placeholder="Mínimo 8 caracteres" 
+                />
+                <small class="hint">Mínimo 8 caracteres (déjelo en blanco si edita y no desea cambiarla)</small>
+              </div>
+            </div>
+
+            <!-- Asignar Rol -->
+            <div class="input-group">
+              <label>Asignar Rol: *</label>
+              <select [(ngModel)]="usuario.role" name="role" required [disabled]="isViewMode" class="select-rol">
+                <option value="" disabled>Seleccione un rol...</option>
+                <option *ngFor="let rol of rolesDisponibles" [value]="rol">{{ rol }}</option>
+              </select>
+            </div>
+
+            <!-- Estado del Usuario (Radio Buttons) -->
+            <div class="input-group">
+              <label>Estado del Usuario:</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input 
+                    type="radio" 
+                    name="status" 
+                    value="Activo" 
+                    [disabled]="isViewMode"
+                    [(ngModel)]="usuario.status" 
+                  /> Activo
+                </label>
+                <label class="radio-label">
+                  <input 
+                    type="radio" 
+                    name="status" 
+                    value="Inactivo" 
+                    [disabled]="isViewMode"
+                    [(ngModel)]="usuario.status" 
+                  /> Inactivo
+                </label>
+              </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="form-buttons">
+              <button type="submit" class="btn-guardar" *ngIf="!isViewMode">Guardar</button>
+              <button type="button" class="btn-limpiar" *ngIf="!isViewMode" (click)="limpiarFormulario()">Limpiar</button>
+              <button type="button" class="btn-salir" (click)="salir()">Salir</button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

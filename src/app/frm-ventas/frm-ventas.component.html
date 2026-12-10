@@ -1,0 +1,153 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-topbar [titulo]="tituloFormulario || 'Registrar Nueva Venta'"></app-topbar>
+
+    <main class="content-area">
+      
+      <!-- PESTAÑAS DE NAVEGACIÓN ENTRE COMPRAS Y VENTAS -->
+      <div class="transaction-tabs" *ngIf="!isEditMode">
+        <button *ngIf="puede('ADMINISTRADOR')" type="button" class="tab-pill" (click)="irCompras()">🛒 Ir a Compras</button>
+        <button type="button" class="tab-pill active">💰 Registrar Venta</button>
+      </div>
+
+      <div class="form-card">
+        <form (ngSubmit)="guardarVenta()">
+          
+          <div class="form-section">
+            <h3 class="section-title">📦 Datos Generales de la Factura</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Fecha: *</label>
+                <input type="date" class="form-control" [(ngModel)]="venta.fecha" name="fecha" required />
+              </div>
+              <div class="form-group">
+                <label>Serie: *</label>
+                <input type="text" class="form-control" [(ngModel)]="venta.serie" name="serie" placeholder="Ej. A" required />
+              </div>
+              <div class="form-group">
+                <label>Número de Factura: *</label>
+                <input type="text" class="form-control" [(ngModel)]="venta.numeroFactura" name="numeroFactura" placeholder="Ej. 001" required />
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+              <label>Número de Autorización (UUID): *</label>
+              <input type="text" class="form-control" [(ngModel)]="venta.numeroAutorizacion" name="numeroAutorizacion" placeholder="Ej. 2A448BBD..." required />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">🤝 Información del Tercero y Categoría</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Cliente: *</label>
+                <div class="input-with-btn">
+                  <select class="form-control" [(ngModel)]="venta.clienteId" name="clienteId" (change)="onClienteChange()" required>
+                    <option [ngValue]="null">-- Seleccione --</option>
+                    <option *ngFor="let c of clientes" [value]="c.id">{{ c.nombre }} - NIT: {{ c.nit }}</option>
+                  </select>
+                  <button type="button" class="btn-add" (click)="abrirModalCliente()" title="Nuevo">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Categoría: *</label>
+                <select class="form-control" [(ngModel)]="venta.categoria" name="categoria" required>
+                  <option value="VENTA DE PRODUCTOS">VENTA DE PRODUCTOS</option>
+                  <option value="SERVICIOS">SERVICIOS</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>NIT:</label>
+                <input type="text" class="form-control readonly-field" [(ngModel)]="venta.nitCliente" name="nitCliente" placeholder="Autocompletable" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3 class="section-title">💰 Montos y Estado de Cobro</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Monto Total (Q): *</label>
+                <input type="number" step="0.01" class="form-control highlight-input" [(ngModel)]="venta.montoTotal" name="montoTotal" (input)="onMontoTotalChange()" required />
+              </div>
+              <div class="form-group">
+                <label>IVA (12%):</label>
+                <input type="text" class="form-control readonly-field" [value]="'Q ' + (venta.iva | number:'1.2-2')" readonly />
+              </div>
+              <div class="form-group">
+                <label>Monto sin IVA:</label>
+                <input type="text" class="form-control readonly-field" [value]="'Q ' + (venta.montoSinIva | number:'1.2-2')" readonly />
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 15px;">
+              <div class="form-group">
+                <label>Fecha de Cobro: <span *ngIf="venta.estado === 'COBRADA'">*</span></label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  [(ngModel)]="venta.fechaCobro" 
+                  name="fechaCobro"
+                  [disabled]="venta.estado !== 'COBRADA'"
+                  [min]="venta.fecha"
+                  [required]="venta.estado === 'COBRADA'" />
+              </div>
+              <div class="form-group">
+                <label>Estado: *</label>
+                <select class="form-control" [(ngModel)]="venta.estado" name="estado" (change)="onEstadoChange()" required>
+                  <option value="PENDIENTE">PENDIENTE</option>
+                  <option value="COBRADA">COBRADA</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+              <label>Descripción:</label>
+              <textarea class="form-control textarea" [(ngModel)]="venta.descripcion" name="descripcion" rows="3" placeholder="Detalle adicional..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="irDashboard()">Cancelar</button>
+            <button type="submit" class="btn-primary">Guardar Registro</button>
+          </div>
+
+        </form>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- 🟢 MODAL FLOTANTE PARA REGISTRAR NUEVO CLIENTE [+] -->
+<div class="modal-overlay" *ngIf="mostrarModalCliente">
+  <div class="modal-card">
+    <h3>Registrar Nuevo Cliente</h3>
+    
+    <div class="form-group">
+      <label>Razón Social (Nombre): *</label>
+      <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nombre" name="modalNombreCliente" placeholder="Ej. Corporación, S.A." />
+    </div>
+
+    <div class="form-group" style="margin-top: 10px;">
+      <label>Nombre Comercial: *</label>
+      <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nombreComercial" name="modalNombreComercialCliente" placeholder="Ej. Alimentos Express" />
+    </div>
+
+    <div class="form-group" style="margin-top: 10px;">
+      <label>NIT del Cliente: *</label>
+      <input type="text" class="form-control" [(ngModel)]="nuevoCliente.nit" name="modalNitCliente" placeholder="Ej. 98765432" />
+    </div>
+
+    <div class="error-msg" *ngIf="mensajeModalError" style="color: #ef4444; font-size: 0.85rem; margin-top: 8px;">{{ mensajeModalError }}</div>
+    
+    <div class="modal-actions" style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
+      <button type="button" class="btn-secondary" (click)="cerrarModalCliente()">Cerrar</button>
+      <button type="button" class="btn-primary" (click)="guardarNuevoCliente()">Guardar Cliente</button>
+    </div>
+  </div>
+</div>

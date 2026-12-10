@@ -1,0 +1,25 @@
+:host { display: block; }
+.topbar {
+  height: 64px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 32px;
+  box-sizing: border-box;
+}
+.page-title { font-size: 1.25rem; font-weight: 600; color: #0f172a; margin: 0; }
+.user-actions { display: flex; align-items: center; gap: 16px; }
+.nav-user { font-size: 0.9rem; font-weight: 600; color: #475569; }
+.btn-logout {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.btn-logout:hover { background-color: #dc2626; }

@@ -1,0 +1,14 @@
+<aside class="sidebar">
+  <div class="sidebar-brand" [routerLink]="auth.rutaInicio">ERP HOME</div>
+  <nav class="sidebar-menu">
+    <a *ngIf="auth.puede('ADMINISTRADOR','FACTURA')" routerLink="/dashboard"
+       routerLinkActive="active" class="menu-item">Dashboard</a>
+    <a *ngIf="auth.puede('ADMINISTRADOR','FACTURA')" routerLink="/ventas"
+       routerLinkActive="active" class="menu-item">+ Nuevo Registro</a>
+    <a *ngIf="auth.puede('ADMINISTRADOR','OPERADOR')" routerLink="/proveedores"
+       routerLinkActive="active" class="menu-item">Proveedores</a>
+    <a routerLink="/clientes" routerLinkActive="active" class="menu-item">Clientes</a>
+    <a *ngIf="auth.puede('ADMINISTRADOR')" routerLink="/historial-usuarios"
+       routerLinkActive="active" class="menu-item">Gestión Usuarios</a>
+  </nav>
+</aside>

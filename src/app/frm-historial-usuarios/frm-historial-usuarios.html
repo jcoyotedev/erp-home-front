@@ -1,0 +1,83 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-wrapper">
+    <app-topbar titulo="Gestión de Usuarios"></app-topbar>
+
+    <main class="content-area">
+      <div class="usuarios-container">
+        <!-- Cabecera -->
+        <div class="header-section">
+          <h2>Listado de Usuarios Registrados - ERP HOME</h2>
+          <button class="btn-dashboard" (click)="irDashboard()">Volver al Dashboard</button>
+        </div>
+
+        <!-- Barra de Acciones (Buscador y Nuevo) -->
+        <div class="actions-bar">
+          <div class="search-box">
+            <i class="pi pi-search"></i>
+            <input 
+              type="text" 
+              [(ngModel)]="filtroBusqueda" 
+              (input)="filtrarUsuarios()" 
+              placeholder="Buscar por nombre o usuario..." 
+            />
+          </div>
+          <button class="btn-nuevo" (click)="nuevoUsuario()">
+            <i class="pi pi-user-plus"></i> + Nuevo Usuario
+          </button>
+        </div>
+
+        <!-- Tabla Dinámica -->
+        <div class="table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre Completo</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of usuariosFiltrados">
+                <td>{{ u.id }}</td>
+                <td>{{ u.nombreCompleto || '—' }}</td>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>
+                  <span class="badge-rol" [ngClass]="u.role?.toLowerCase()">
+                    {{ u.role }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge-status" [ngClass]="u.status === 'Activo' ? 'activo' : 'inactivo'">
+                    {{ u.status || 'Activo' }}
+                  </span>
+                </td>
+                <td class="acciones-cell">
+                  <button class="btn-action view" (click)="verUsuario(u.id)" title="Ver detalle">
+                    <i class="pi pi-eye"></i>
+                  </button>
+                  <button class="btn-action edit" (click)="editarUsuario(u.id)" title="Editar">
+                    <i class="pi pi-pencil"></i>
+                  </button>
+                  <button class="btn-action delete"
+                          (click)="desactivarUsuario(u)"
+                          [disabled]="u.status === 'Inactivo'"
+                          title="Desactivar">
+                    <i class="pi pi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="usuariosFiltrados.length === 0">
+                <td colspan="6" class="empty-row">No se encontraron usuarios registrados.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

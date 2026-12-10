@@ -1,0 +1,67 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-wrapper">
+    <app-topbar titulo="Dashboard General"></app-topbar>
+
+    <main class="content-area">
+      <div class="form-card" style="max-width: 100%; background: white; border-radius: 10px; padding: 24px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+        
+        <h3 class="section-title" style="margin-top: 0; margin-bottom: 20px; font-size: 1.1rem; color: #0f172a; font-weight: 600;">📊 Resumen de Transacciones</h3>
+
+        <!-- Tabla conectada a tu TypeScript -->
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid #e2e8f0; color: #475569;">
+                <th style="padding: 12px;">TIPO</th>
+                <th style="padding: 12px;">FECHA</th>
+                <th style="padding: 12px;">SERIE</th>
+                <th style="padding: 12px;">NÚMERO</th>
+                <th style="padding: 12px;">PROVEEDOR / CLIENTE</th>
+                <th style="padding: 12px;">MONTO (Q)</th>
+                <th style="padding: 12px;">ESTADO</th>
+                <th style="padding: 12px; text-align: center;">ACCIONES</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of registros" style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 12px;">
+                  <span [style.background]="item.tipo === 'COMPRA' ? '#fef3c7' : '#d1fae5'"
+                        [style.color]="item.tipo === 'COMPRA' ? '#d97706' : '#047857'"
+                        style="padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem;">
+                    {{ item.tipo }}
+                  </span>
+                </td>
+                <td style="padding: 12px;">{{ item.fecha }}</td>
+                <td style="padding: 12px;">{{ item.serie }}</td>
+                <td style="padding: 12px;">{{ item.numero }}</td>
+                <td style="padding: 12px;">{{ item.proveedorCliente }}</td>
+                <td style="padding: 12px;">Q {{ item.monto | number:'1.2-2' }}</td>
+                <td style="padding: 12px;">
+                  <span [style.background]="item.estado === 'PENDIENTE' ? '#fef3c7' : '#d1fae5'"
+                        [style.color]="item.estado === 'PENDIENTE' ? '#d97706' : '#047857'"
+                        style="padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 0.75rem;">
+                    {{ item.estado }}
+                  </span>
+                </td>
+                <td style="padding: 12px; text-align: center;">
+                  <!-- Botón Ver / Editar dinámico según sea Compra o Venta -->
+                  <button [routerLink]="item.tipo === 'COMPRA' ? ['/compras', item.id] : ['/ventas', item.id]" 
+                          style="border: none; background: transparent; cursor: pointer; margin-right: 6px;" title="Editar">✏️</button>
+                  <button *ngIf="puede('ADMINISTRADOR')" (click)="eliminarRegistro(item)" 
+                          style="border: none; background: transparent; cursor: pointer;" title="Eliminar">🗑️</button>
+                </td>
+              </tr>
+              <tr *ngIf="registros.length === 0">
+                <td colspan="8" style="padding: 24px; text-align: center; color: #64748b;">No hay registros disponibles.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
